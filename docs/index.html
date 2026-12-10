@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>qrab: QEMU virtual machines on Kubernetes, managed like servers</title>
+<meta name="description" content="qrab runs QEMU virtual machines on Kubernetes and gives each VM the management surface of a physical server: a Redfish endpoint, a BMC console, UEFI and a TPM.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://qrab.dev/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#fff;--fg:#1C1F26;--mute:#555b66;--line:#e3e5e8;--card:#f6f7f8;--link:#B23A15;--claw:#E4572E}
+@media (prefers-color-scheme:dark){:root{--bg:#16181d;--fg:#eceef1;--mute:#a3a9b3;--line:#2c3038;--card:#1f2228;--link:#F2896A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,header,footer{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+header{padding-top:3rem}
+header svg{width:12rem;height:auto;display:block}
+h1{font-size:1.75rem;line-height:1.25;margin:1.5rem 0 .75rem}
+h2{font-size:1.2rem;margin:2.5rem 0 .75rem}
+h3{font-size:1rem;margin:0 0 .35rem}
+p{margin:0 0 1rem}
+a{color:var(--link);text-underline-offset:.15em}
+a:hover{text-decoration-thickness:2px}
+code{font:.9em ui-monospace,SFMono-Regular,Menlo,monospace}
+.lede{font-size:1.15rem}
+.status{border-left:4px solid var(--claw);padding:.5rem 1rem;background:var(--card)}
+.cta{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.5rem 0}
+.cta a{padding:.55rem 1.1rem;border:2px solid var(--fg);border-radius:6px;color:var(--fg);font-weight:600;text-decoration:none}
+.cta a:first-child{background:var(--fg);color:var(--bg)}
+.cta a:hover{border-color:var(--claw)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem}
+.grid div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem}
+.grid p{margin:0;font-size:.95rem;color:var(--mute)}
+.grid p+.later{margin-top:.6rem}
+ul{padding-left:1.2rem}
+li{margin:.3rem 0}
+footer{margin-top:3rem;padding-top:1rem;padding-bottom:2rem;border-top:1px solid var(--line);font-size:.875rem;color:var(--mute)}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 245 72" role="img" aria-label="qrab"><g fill="none" stroke="#E4572E" stroke-width="8" stroke-linecap="round"><circle cx="23" cy="37" r="17"/><path d="M35 49 L42 56"/></g><path fill="#E4572E" d="M45 59 L53.46 62.08 A9 9 0 1 0 48.08 67.46 Z"/><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"><circle cx="93" cy="37" r="17"/><path d="M110 20 V68"/><path d="M128 20 V54 M128 37 A17 17 0 0 1 145 20"/><circle cx="170" cy="37" r="17"/><path d="M187 20 V54"/><path d="M205 4 V54"/><circle cx="222" cy="37" r="17"/></g></svg>
+</header>
+<main>
+<h1>QEMU virtual machines on Kubernetes, managed like servers.</h1>
+<p class="lede">qrab runs QEMU VMs on Kubernetes and gives each one the management surface of a physical server: its own Redfish endpoint and BMC console, Secure Boot-capable UEFI and a TPM.</p>
+<p>A VM is a namespaced <code>VirtualMachine</code> resource. A Rust operator turns it into a VM Pod, where <code>qrab-manager</code> supervises QEMU over QMP, and BMC and Redfish sidecars expose the VM the way a server's baseboard management controller would. Disks are block PersistentVolumeClaims.</p>
+<p class="status"><strong>Status: pre-alpha.</strong> APIs, resource formats and manifests change without notice, and there are no releases yet. qrab is preparing to apply to the <a href="https://www.cncf.io/">CNCF</a> as a Sandbox project.</p>
+<div class="cta"><a href="https://github.com/qrab-dev/qrab">qrab on GitHub</a><a href="#start">Get started</a></div>
+
+<h2>What sets qrab apart</h2>
+<div class="grid">
+<div><h3>Redfish and a BMC per VM</h3><p>Every VM gets its own DMTF Redfish endpoint (power, inventory, boot, virtual media, firmware, Secure Boot, events) and a browser console, so bare-metal tooling and people manage VMs as they would servers.</p></div>
+<div><h3>UEFI and a TPM</h3><p>VMs boot Secure Boot-capable OVMF UEFI with a persistent swtpm TPM 2.0, and keep their UEFI variables and TPM state across restarts.</p><p class="later"><strong>Coming later:</strong> endorsement key and DevID certificates for the vTPM, issued only to the VM that owns it.</p></div>
+<div><h3>SPIFFE identity</h3><p class="later"><strong>Coming later:</strong> a SPIFFE identity for every VM, bound to its UID, for mutual TLS between qrab components; SPIFFE identities for workloads inside the guest, attested with the vTPM; and live migration over that mutual TLS.</p></div>
+</div>
+
+<h2 id="start">Get started</h2>
+<ul>
+<li><a href="https://github.com/qrab-dev/qrab/blob/main/docs/standalone.md">Try it without Kubernetes</a>: one VM and its Redfish service, under podman or Docker Compose.</li>
+<li><a href="https://github.com/qrab-dev/qrab/blob/main/docs/operator.md">Run it on Kubernetes</a>: install the operator and create a VM.</li>
+<li><a href="https://github.com/qrab-dev/qrab/blob/main/docs/cirros.md">Boot CirrOS</a>: import a small guest image, boot a clone and log in over SSH.</li>
+<li><a href="https://github.com/qrab-dev/qrab/blob/main/docs/testing.md#kind-smoke-test">kind smoke test</a>: boot a VM on a local kind cluster.</li>
+<li><a href="https://github.com/qrab-dev/qrab/tree/main/docs">All documentation</a></li>
+</ul>
+
+<h2>Project</h2>
+<ul>
+<li><a href="https://github.com/qrab-dev/qrab/issues">Issues</a>: questions, bugs and feature requests.</li>
+<li><a href="https://github.com/qrab-dev/qrab/blob/main/CONTRIBUTING.md">Contributing</a>, <a href="https://github.com/qrab-dev/qrab/blob/main/GOVERNANCE.md">governance</a> and <a href="https://github.com/qrab-dev/qrab/blob/main/MAINTAINERS.md">maintainers</a>.</li>
+<li><a href="https://github.com/qrab-dev/qrab/blob/main/ROADMAP.md">Roadmap</a> and <a href="https://github.com/qrab-dev/qrab/blob/main/ADOPTERS.md">adopters</a>.</li>
+<li><a href="https://github.com/qrab-dev/qrab/blob/main/SECURITY.md">Security</a>: report vulnerabilities privately, never in a public issue.</li>
+<li><a href="https://github.com/qrab-dev/qrab/blob/main/CODE_OF_CONDUCT.md">Code of Conduct</a>: the CNCF Code of Conduct.</li>
+<li><a href="https://github.com/qrab-dev/qrab-qapi">qrab-qapi</a>: the Rust QMP and QGA libraries and QAPI code generator behind qrab.</li>
+</ul>
+</main>
+<footer>
+<p>Code under the <a href="https://github.com/qrab-dev/qrab/blob/main/LICENSE">Apache License 2.0</a>, documentation under <a href="https://github.com/qrab-dev/qrab/blob/main/LICENSE-docs">CC BY 4.0</a>.</p>
+</footer>
+</body>
+</html>
